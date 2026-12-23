@@ -7,11 +7,9 @@ button,.b{display:block;width:100%;font:inherit;padding:12px;margin-top:10px;bor
 .card{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:12px;margin-top:10px}.card img,.rond{width:52px;height:52px;border-radius:50%;object-fit:contain;background:#dfe6df;display:flex;align-items:center;justify-content:center;flex:none}.card small{display:block;color:#6d776f}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}nav button{margin:0;border:0;border-radius:0;background:#fff;color:#777}nav .on{color:var(--v);font-weight:700;box-shadow:inset 0 3px var(--v)}
 .mini{width:110px;height:110px;object-fit:cover;border-radius:12px;display:block}
-#print{display:none}
 .pg{width:100%;aspect-ratio:16/9;container-type:size;background:var(--f);position:relative;overflow:hidden;color:var(--v);margin-top:10px;border-radius:6px;font-size:2cqw;line-height:1.5}
 .pg h3,.pg h4{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;margin:0 0 2cqw;line-height:1.05}.pg h3{font-size:6cqw;text-transform:uppercase}.pg h4{font-size:5cqw;font-style:italic;padding-left:8cqw}
 .pg .in{position:absolute;inset:0;padding:5cqw;overflow:hidden;white-space:pre-line}.pg .side{right:35%}.pg .ph{position:absolute;right:0;top:0;width:35%;height:100%;object-fit:cover}
 .pg .c{text-align:center}.pg .row{display:flex;justify-content:center;gap:5cqw;white-space:normal}.pg .p{flex:1;max-width:42cqw;overflow-wrap:anywhere}.pg .p img{height:17cqw;max-width:30cqw;object-fit:contain;border-radius:2cqw}
 .pg a{color:inherit}.play{display:inline-block;border:.3cqw solid var(--v);border-radius:5cqw;padding:.6cqw 2.5cqw;margin-top:1.5cqw;text-decoration:none}
-@media print{@page{size:297mm 167mm;margin:0}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#app,nav{display:none}#print{display:block}.pg{width:297mm;height:167mm;margin:0;border-radius:0;break-after:page}}
-</style></head><body><div id="app"></div><nav></nav><div id="print"></div><script src="app.js"></script></body></html>
+</style></head><body><div id="app"></div><nav></nav><script src="jspdf.umd.min.js"></script><script src="app.js"></script><script src="pdf.js"></script></body></html>

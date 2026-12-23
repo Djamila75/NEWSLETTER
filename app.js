@@ -46,7 +46,7 @@ function rendre(){
   $("app").innerHTML=h;
   document.querySelector("nav").innerHTML=[["carnet","📒 Carnet"],["news","✉️ Newsletter"],["style","🎨 Mon style"]].map(([k,t])=>'<button data-a="vue" data-v="'+k+'" class="'+(k===vue?"on":"")+'">'+t+'</button>').join("")}
 const lire=()=>["nom","metier","tel","mail","site","video"].forEach(k=>{if($(k))edit[k]=$(k).value.trim()});
-async function imprimer(l){$("print").innerHTML=l.join("");await Promise.all([...$("print").querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));window.print()}
+function telecharger(f,nom){try{f().save(nom+"-"+(D.style.nom||"conciergerie").replace(/[^\p{L}\p{N}]+/gu,"-")+".pdf")}catch(e){console.error(e);alert("Le PDF n'a pas pu être créé.")}}
 async function occupe(b,f){const t=b.textContent;b.disabled=true;b.textContent="⏳…";try{await f()}catch{alert("L'IA n'a pas répondu. Vérifie ta connexion et ta clé.")}b.disabled=false;b.textContent=t}
 const actions={
   vue:v=>{vue=v;edit=null;rendre();scrollTo(0,0)},micro:v=>dicter(v),
@@ -57,7 +57,7 @@ const actions={
   oter:v=>{if(v==="fiche"){lire();edit.photo=""}else{D.style[v]="";sauver()}rendre()},
   remplir:(v,b)=>occupe(b,async()=>{const r=await ia('Extrais une fiche partenaire de ce texte dicté. N\'invente rien. Réponds uniquement en JSON {"nom":"","metier":"","tel":"","mail":"","site":""}. Texte : '+$("dit").value);lire();for(const k of["nom","metier","tel","mail","site"])if(r[k])edit[k]=String(r[k]);rendre()}),
   rediger:(v,b)=>occupe(b,async()=>{const p=D.partenaires.find(x=>x.id===D.news.pid);const r=await ia('Tu écris la newsletter d\'une conseillère immobilière, en français, chaleureux et simple. N\'invente aucun fait, prix, date ni promesse. Réponds uniquement en JSON {"mot":"3 phrases","accroche":"1 phrase sur le partenaire","conseil":"2 phrases"}. Partenaire : '+(p?p.nom+", "+p.metier:"aucun")+". Ses notes : "+$("n_notes").value);for(const k of["mot","accroche","conseil"])if(r[k])D.news[k]=String(r[k]);sauver();rendre()}),
-  pdfC:()=>imprimer(pagesCarnet()),pdfN:()=>imprimer(pagesNews()),
+  pdfC:()=>telecharger(pdfCarnet,"carnet"),pdfN:()=>telecharger(pdfNews,"newsletter"),
   exporter:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="conciergerie-sauvegarde.json";a.click()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)actions[b.dataset.a](b.dataset.v,b)});
 document.addEventListener("change",async e=>{const t=e.target;
@@ -73,7 +73,8 @@ async function dechiffrer(code,buf){
   const k=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:buf.slice(0,16),iterations:310000},b,{name:"AES-GCM",length:256},false,["decrypt"]);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(16,28)},k,buf.slice(28))))}
 function porte(buf){
-  $("app").innerHTML='<h1>La Conciergerie</h1>'+champ("code","Code d\'accès","")+'<button id="ouv">Ouvrir</button>';
+  $("app").innerHTML='<h1>La Conciergerie</h1>'+champ("code","Code d\'accès","")+'<button id="ouv">Ouvrir</button><button id="neuf" class="o">Créer ma conciergerie</button><p style="text-align:center;font-size:13px;margin:6px 0">Carnet d\'adresses et newsletter à ton nom</p>';
+  $("neuf").onclick=()=>{const nom=(prompt("Ton prénom :")||"").trim();if(!nom)return;D={...structuredClone(VIDE),partenaires:[]};D.style.nom=nom;sauver();vue="style";rendre()};
   const essai=async code=>{try{D=await dechiffrer(code,buf);sauver();history.replaceState(null,"",location.pathname);rendre()}catch{alert("Code incorrect.")}};
   $("ouv").onclick=()=>essai($("code").value);
   if(location.hash.length>1)essai(location.hash.slice(1))}
