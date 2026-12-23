@@ -37,9 +37,17 @@ function pagesNews(){
   if(n.conseil||n.video)l.push(page('<div class="in c"><h3>Le conseil du mois</h3><div style="font-size:3cqw">'+esc(n.conseil)+'</div>'+video(n.video)+'</div>'));
   l.push(fin());return l}
 /* écrans */
+const SITES=[["TopFind",q=>"https://topfind.netlify.app/"+(q?"?metier="+q:"")],
+  ["Pages Jaunes",q=>q?"https://www.pagesjaunes.fr/annuaire/chercherlespros?quoiqui="+q:"https://www.pagesjaunes.fr/"],
+  ["Google Maps",q=>"https://www.google.com/maps/search/?api=1&query="+(q||"artisan")],
+  ["Annuaire des Entreprises",q=>"https://annuaire-entreprises.data.gouv.fr/"+(q?"rechercher?terme="+q:"")]];
+const METIERS=["Plombier","Électricien","Peintre","Maçon","Menuisier","Couvreur","Serrurier","Jardinier","Déménageur","Ménage","Notaire","Courtier en prêt","Diagnostiqueur","Décorateur","Architecte","Géomètre","Cuisiniste","Pisciniste","Traiteur","Photographe"];
+const options=l=>l.map(x=>'<option>'+esc(x)+'</option>').join("");
+const annuaires=m=>{const l=[...new Set([...metiers().filter(x=>x!=="Autres"),...METIERS])].sort((a,b)=>a.localeCompare(b,"fr"));
+  return'<label>Trouver un pro : son métier</label><select id="r_metier"><option value="">Choisir un métier</option>'+l.map(x=>'<option'+(x===m?" selected":"")+'>'+esc(x)+'</option>').join("")+'</select><label>Site de recherche</label><select id="r_site">'+options(SITES.map(x=>x[0]))+'</select>'+bouton("chercher","🔎 Rechercher")};
 function rendre(){
   const s=D.style,n=D.news;let h="<h1>"+esc(s.titre)+" <i>by "+esc(s.nom)+"</i></h1>";
-  if(edit){const p=edit;h+='<h2>Fiche partenaire</h2>'+champ("dit","Dicte ou écris la fiche","",1)+bouton("micro","🎤 Dicter",1,"dit")+bouton("remplir","✨ Remplir avec l'IA")+champ("nom","Nom",p.nom)+champ("metier","Métier",p.metier)+champ("tel","Téléphone",p.tel)+champ("mail","E-mail",p.mail)+champ("site","Site",p.site)+champ("video","Lien d'une vidéo (YouTube…)",p.video)+photo("fiche","Photo ou logo",p.photo)+bouton("valider","Enregistrer")+bouton("annuler","Annuler",1)+(D.partenaires.some(x=>x.id===p.id)?bouton("supprimer","🗑 Supprimer",1):"")}
+  if(edit){const p=edit;h+='<h2>Fiche partenaire</h2>'+annuaires(p.metier)+champ("dit","Dicte ou écris la fiche","",1)+bouton("micro","🎤 Dicter",1,"dit")+bouton("remplir","✨ Remplir avec l'IA")+champ("nom","Nom",p.nom)+champ("metier","Métier",p.metier)+champ("tel","Téléphone",p.tel)+champ("mail","E-mail",p.mail)+champ("site","Site",p.site)+champ("video","Lien d'une vidéo (YouTube…)",p.video)+photo("fiche","Photo ou logo",p.photo)+bouton("valider","Enregistrer")+bouton("annuler","Annuler",1)+(D.partenaires.some(x=>x.id===p.id)?bouton("supprimer","🗑 Supprimer",1):"")}
   else if(vue==="carnet"){h+=bouton("nouveau","＋ Ajouter un partenaire")+metiers().map(m=>'<h2>'+esc(m)+'</h2>'+D.partenaires.filter(p=>(p.metier||"Autres")===m).map(p=>'<div class="card" data-a="modifier" data-v="'+esc(p.id)+'">'+(img(p.photo)||'<div class="rond">'+esc((p.nom||"?")[0])+'</div>')+'<div><b>'+esc(p.nom)+'</b><small>'+esc(p.tel||p.mail)+'</small></div></div>').join("")).join("")+bouton("pdfC","⬇️ Carnet en PDF",1)}
   else if(vue==="news"){h+=champ("n_mois","Mois",n.mois)+champ("n_notes","Tes idées en vrac, pour que l'IA rédige","",1)+bouton("micro","🎤 Dicter",1,"n_notes")+bouton("rediger","✨ Rédiger avec l'IA")+champ("n_mot","Ton mot",n.mot,1)+'<label>Partenaire à l’honneur</label><select id="n_pid"><option value="">Aucun</option>'+D.partenaires.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===n.pid?" selected":"")+'>'+esc(p.nom+" · "+p.metier)+'</option>').join("")+'</select>'+champ("n_accroche","Phrase sur ce partenaire",n.accroche,1)+champ("n_conseil","Conseil du mois",n.conseil,1)+champ("n_video","Lien d'une vidéo (facultatif)",n.video)+'<h2>Aperçu</h2>'+pagesNews().join("")+bouton("pdfN","⬇️ Newsletter en PDF")}
   else{h+=champ("s_titre","Titre",s.titre)+champ("s_nom","Prénom",s.nom)+photo("cover","Photo de couverture",s.cover)+photo("portrait","Ta photo « À propos »",s.portrait)+champ("s_apropos","À propos",s.apropos,1)+champ("s_tel","Téléphone",s.tel)+champ("s_mail","E-mail",s.mail)+champ("s_site","Site",s.site)+champ("s_reseau","Réseau social",s.reseau)+'<label>Couleur</label><input type="color" id="s_couleur" value="'+esc(s.couleur)+'"><h2>Sauvegarde</h2>'+bouton("exporter","💾 Sauvegarder mes données")+'<label class="b o">📂 Reprendre une sauvegarde<input type="file" accept=".json,application/json" data-import hidden></label>'}
@@ -49,6 +57,7 @@ const lire=()=>["nom","metier","tel","mail","site","video"].forEach(k=>{if($(k))
 function telecharger(f,nom){try{f().save(nom+"-"+(D.style.nom||"conciergerie").replace(/[^\p{L}\p{N}]+/gu,"-")+".pdf")}catch(e){console.error(e);alert("Le PDF n'a pas pu être créé.")}}
 async function occupe(b,f){const t=b.textContent;b.disabled=true;b.textContent="⏳…";try{await f()}catch{alert("L'IA n'a pas répondu. Vérifie ta connexion et ta clé.")}b.disabled=false;b.textContent=t}
 const actions={
+  chercher:()=>{const m=$("r_metier").value;if(!m)return alert("Choisis d'abord le métier.");if(!$("metier").value)$("metier").value=m;window.open(SITES[$("r_site").selectedIndex][1](encodeURIComponent(m)),"_blank","noopener")},
   vue:v=>{vue=v;edit=null;rendre();scrollTo(0,0)},micro:v=>dicter(v),
   nouveau:()=>{edit={id:"p"+Date.now(),nom:"",metier:"",tel:"",mail:"",site:"",video:"",photo:""};rendre()},
   modifier:v=>{edit={...D.partenaires.find(p=>p.id===v)};rendre();scrollTo(0,0)},annuler:()=>{edit=null;rendre()},
@@ -80,3 +89,5 @@ function porte(buf){
   if(location.hash.length>1)essai(location.hash.slice(1))}
 (async()=>{const s=await ouvrir();if(s){D=s;return rendre()}
   try{const r=await fetch("donnees.enc");if(!r.ok)throw 0;porte(new Uint8Array(await r.arrayBuffer()))}catch{depart()}})();
+
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
